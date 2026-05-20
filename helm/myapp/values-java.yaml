@@ -1,0 +1,60 @@
+# ============================================================
+# Java / Spring Boot overlay values
+#
+# Usage:
+#   helm install myapp ./helm/myapp \
+#     -f helm/myapp/values-java.yaml \
+#     --set image.repository=<registry>/<image>
+# ============================================================
+
+language: java
+
+image:
+  repository: myreferencejava   # override with your actual registry path
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# JVM needs more memory and a longer startup window
+resources:
+  limits:
+    cpu: "1000m"
+    memory: "1Gi"
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+
+healthCheck:
+  path: /actuator/health
+  initialDelaySeconds: 60   # JVM + Spring context startup time
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 5
+  successThreshold: 1
+
+# Standard JVM container-awareness flags
+env:
+  - name: JAVA_OPTS
+    value: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+  - name: SERVER_PORT
+    value: "8080"
+
+# Expose Actuator metrics for Prometheus (optional, harmless if not installed)
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: "/actuator/prometheus"
+  prometheus.io/port: "8080"
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

@@ -1,0 +1,82 @@
+# =============================================================================
+# Example prompts for the Helm Deployment Agent
+#
+# Copy-paste any of these when the agent asks "What do you want to deploy?"
+# You only need to know your image name and a few deployment details.
+# =============================================================================
+
+
+# ── Java / Spring Boot ────────────────────────────────────────────────────────
+
+Deploy my payment service. It is a Java Spring Boot app.
+Image is payments-svc:2.1.0. I need 3 replicas.
+
+---
+
+Deploy our Java order service to the production namespace.
+Image is myregistry.io/orders-api:3.0.0.
+It needs DATABASE_URL set to jdbc:postgresql://db:5432/orders
+and DB_PASSWORD should come from a Kubernetes secret called db-secret under key password.
+
+---
+
+Java app called notification-service, image notifications:latest.
+Expose it via ingress at notifications.internal.company.com.
+It needs 2 replicas and should auto-scale up to 5 when CPU exceeds 70%.
+
+---
+
+
+# ── Node.js ───────────────────────────────────────────────────────────────────
+
+I have a Node.js REST API. Image is myregistry.io/user-api:v1.5.
+It should be reachable at api.company.com.
+
+---
+
+Quick deploy Node.js app frontend:latest.
+Expose it directly as a LoadBalancer so I can hit it from outside the cluster.
+
+---
+
+Node.js microservice called email-sender, image email-svc:0.9.2, staging namespace.
+It needs SMTP_HOST=smtp.sendgrid.net and SMTP_PORT=587.
+Deploy with 2 replicas.
+
+---
+
+
+# ── Python / FastAPI ──────────────────────────────────────────────────────────
+
+Deploy my Python ML inference service. Image is ml-service:v2.0.
+It needs 2 GB of memory and should auto-scale between 2 and 8 pods
+when CPU exceeds 60%.
+
+---
+
+Python FastAPI app, image data-api:1.1.0, namespace analytics.
+Expose it at data.mycompany.io using nginx ingress.
+It needs REDIS_URL=redis://cache:6379 and the API key from a secret
+called api-keys under key token.
+
+---
+
+Deploy Python service called worker, image task-worker:stable.
+It processes background jobs so it does not need a public endpoint.
+Give it 512 MB RAM and 1 replica for now.
+
+---
+
+
+# ── Mixed / edge cases ────────────────────────────────────────────────────────
+
+Deploy a Java backend image registry.internal/backend-service:rc-20240510
+to the uat namespace with 1 replica. Enable autoscaling up to 3 pods.
+No ingress needed.
+
+---
+
+Node.js API gateway, image api-gw:2.0.0.
+It needs more CPU — at least 800m request and 1500m limit.
+Expose it via LoadBalancer on port 443.
+Set UPSTREAM_URL to http://backend:8080 and LOG_LEVEL to info.

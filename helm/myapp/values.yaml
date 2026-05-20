@@ -1,0 +1,166 @@
+# ============================================================
+# Default values for myapp — the generic multi-language chart.
+#
+# Override with a language-specific overlay:
+#   helm install myapp ./helm/myapp -f helm/myapp/values-java.yaml
+#   helm install myapp ./helm/myapp -f helm/myapp/values-node.yaml
+#   helm install myapp ./helm/myapp -f helm/myapp/values-python.yaml
+#
+# Or let the helper script do it:
+#   scripts/generate-values.sh --language java --image-repo myrepo/myapp
+# ============================================================
+
+# Language tag (informational / used for labels). Set by overlay files.
+# Accepted values: java | node | python
+language: ""
+
+replicaCount: 1
+
+image:
+  repository: ""       # REQUIRED — override in language overlay or CLI
+  tag: "latest"
+  pullPolicy: IfNotPresent
+  # List of imagePullSecrets names for private registries
+  pullSecrets: []
+  # - name: my-registry-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+# ---------------------------------------------------------------------------
+# Service Account
+# ---------------------------------------------------------------------------
+serviceAccount:
+  create: true
+  annotations: {}
+  # Explicit name; if empty the chart fullname is used.
+  name: ""
+
+# ---------------------------------------------------------------------------
+# Pod metadata
+# ---------------------------------------------------------------------------
+podAnnotations: {}
+podLabels: {}
+
+# ---------------------------------------------------------------------------
+# Security contexts
+# ---------------------------------------------------------------------------
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 2000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+# ---------------------------------------------------------------------------
+# Service
+# ---------------------------------------------------------------------------
+service:
+  type: ClusterIP
+  port: 80           # Service port (external)
+  targetPort: 8080   # Container port (internal)
+  annotations: {}
+
+# The port the container actually listens on — must match Dockerfile EXPOSE.
+containerPort: 8080
+
+# ---------------------------------------------------------------------------
+# Ingress
+# ---------------------------------------------------------------------------
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# ---------------------------------------------------------------------------
+# Resources
+# ---------------------------------------------------------------------------
+resources:
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+
+# ---------------------------------------------------------------------------
+# Health / readiness probes
+# ---------------------------------------------------------------------------
+healthCheck:
+  path: /actuator/health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+# ---------------------------------------------------------------------------
+# Horizontal Pod Autoscaler
+# ---------------------------------------------------------------------------
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# ---------------------------------------------------------------------------
+# Environment variables
+# ---------------------------------------------------------------------------
+env: []
+# - name: MY_VAR
+#   value: "myvalue"
+# - name: MY_SECRET
+#   valueFrom:
+#     secretKeyRef:
+#       name: my-secret
+#       key: my-key
+
+envFrom: []
+# - configMapRef:
+#     name: my-config
+# - secretRef:
+#     name: my-secret
+
+# ---------------------------------------------------------------------------
+# ConfigMap (optional application config)
+# ---------------------------------------------------------------------------
+configMap:
+  enabled: false
+  data: {}
+  # APPLICATION_ENV: production
+
+# ---------------------------------------------------------------------------
+# Extra volumes / mounts
+# ---------------------------------------------------------------------------
+volumeMounts: []
+volumes: []
+
+# ---------------------------------------------------------------------------
+# Scheduling
+# ---------------------------------------------------------------------------
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# ---------------------------------------------------------------------------
+# Deployment housekeeping
+# ---------------------------------------------------------------------------
+revisionHistoryLimit: 3
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0

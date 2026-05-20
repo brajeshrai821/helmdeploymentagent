@@ -1,0 +1,59 @@
+# ============================================================
+# Node.js / Express overlay values
+#
+# Usage:
+#   helm install myapp ./helm/myapp \
+#     -f helm/myapp/values-node.yaml \
+#     --set image.repository=<registry>/<image>
+# ============================================================
+
+language: node
+
+image:
+  repository: myreferencenode   # override with your actual registry path
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Node is lightweight — smaller footprint than JVM
+resources:
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+
+healthCheck:
+  path: /actuator/health
+  initialDelaySeconds: 15   # Node starts quickly
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+
+env:
+  - name: NODE_ENV
+    value: "production"
+  - name: PORT
+    value: "8080"
+
+# Match the non-root user created in the Dockerfile (appuser in appgroup)
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  fsGroup: 1001
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
